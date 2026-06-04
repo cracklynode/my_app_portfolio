@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI App Portfolio — Adventures in AI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #030712; color: #fff; min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* Header */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(3,7,18,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1f2937; padding: 0 2rem; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-brand { font-size: 1.25rem; font-weight: 700; color: #22d3ee; }
+    .header-nav { display: flex; gap: 1.5rem; }
+    .header-nav a { color: #9ca3af; font-size: 0.875rem; transition: color 0.2s; }
+    .header-nav a:hover, .header-nav a.active { color: #22d3ee; }
+    .mobile-menu-btn { display: none; background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 1.5rem; }
+    .mobile-nav { display: none; flex-direction: column; gap: 0.5rem; position: absolute; top: 64px; left: 0; right: 0; background: #111827; border-bottom: 1px solid #1f2937; padding: 1rem 2rem; }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a { color: #9ca3af; font-size: 0.95rem; padding: 0.5rem 0; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 7rem 1rem 3rem; max-width: 72rem; margin: 0 auto; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 1rem; border-radius: 9999px;
+      background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3);
+      color: #22d3ee; font-size: 0.875rem; font-weight: 500; margin-bottom: 1.5rem;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; margin-bottom: 1rem; }
+    .hero h1 span {
+      background: linear-gradient(to right, #22d3ee, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p { color: #9ca3af; font-size: 1.125rem; max-width: 42rem; margin: 0 auto; line-height: 1.6; }
+
+    /* Filter Tabs */
+    .filter-wrap { display: flex; justify-content: center; margin-bottom: 2.5rem; padding: 0 1rem; }
+    .filter-bar {
+      display: inline-flex; gap: 0.5rem; padding: 0.375rem;
+      border-radius: 0.75rem; background: rgba(17,24,39,0.5); border: 1px solid #1f2937;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .filter-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.625rem 1rem; border-radius: 0.5rem;
+      font-size: 0.875rem; font-weight: 500; border: none; cursor: pointer;
+      transition: all 0.2s; color: #9ca3af; background: transparent;
+    }
+    .filter-btn:hover { color: #fff; background: #1f2937; }
+    .filter-btn.active {
+      background: linear-gradient(to right, #06b6d4, #8b5cf6);
+      color: #fff; box-shadow: 0 4px 14px rgba(6,182,212,0.25);
+    }
+    .filter-count {
+      margin-left: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem;
+    }
+    .filter-btn.active .filter-count { background: rgba(255,255,255,0.2); color: #fff; }
+    .filter-btn:not(.active) .filter-count { background: #1f2937; color: #6b7280; }
+
+    /* Grid */
+    .grid-wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 1.5rem; }
+    @media(min-width:768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media(min-width:1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Card */
+    .card-link { position: relative; display: block; }
+    .card-glow {
+      position: absolute; inset: -2px; border-radius: 1rem;
+      background: linear-gradient(to right, #06b6d4, #8b5cf6);
+      opacity: 0; filter: blur(4px); transition: opacity 0.3s;
+    }
+    .card-link:hover .card-glow { opacity: 1; }
+    .card {
+      position: relative; height: 100%; background: #111827;
+      border: 1px solid #1f2937; border-radius: 1rem; padding: 1.5rem;
+      transition: all 0.3s; display: flex; flex-direction: column;
+    }
+    .card-link:hover .card { border-color: transparent; background: rgba(17,24,39,0.9); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.375rem;
+      padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500;
+    }
+    .badge-music { background: rgba(139,92,246,0.1); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+    .badge-personal { background: rgba(16,185,129,0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-business { background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+
+    .ext-icon { color: #4b5563; transition: color 0.2s; }
+    .card-link:hover .ext-icon { color: #22d3ee; }
+
+    .app-icon {
+      width: 3.5rem; height: 3.5rem; border-radius: 0.75rem;
+      background: linear-gradient(to bottom right, #1f2937, #111827);
+      border: 1px solid #374151; display: flex; align-items: center;
+      justify-content: center; font-size: 1.875rem; margin-bottom: 1rem;
+      transition: transform 0.3s;
+    }
+    .card-link:hover .app-icon { transform: scale(1.1); }
+
+    .card h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; transition: color 0.2s; }
+    .card-link:hover h3 { color: #67e8f9; }
+    .card p { color: #9ca3af; font-size: 0.875rem; line-height: 1.6; flex: 1; }
+
+    .card-footer {
+      margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #1f2937;
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.875rem; color: #6b7280; transition: color 0.2s;
+    }
+    .card-link:hover .card-footer { color: #22d3ee; }
+
+    /* Stats */
+    .stats { max-width: 72rem; margin: 4rem auto 0; padding: 0 1rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    @media(min-width:768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card {
+      text-align: center; padding: 1.5rem; border-radius: 0.75rem;
+      background: rgba(17,24,39,0.5); border: 1px solid #1f2937;
+    }
+    .stat-num { font-size: 1.875rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .stat-num.cyan { color: #22d3ee; }
+    .stat-num.purple { color: #a78bfa; }
+    .stat-num.emerald { color: #34d399; }
+    .stat-num.blue { color: #60a5fa; }
+    .stat-label { color: #6b7280; font-size: 0.875rem; }
+
+    /* Footer */
+    .footer {
+      margin-top: 4rem; padding: 2rem 1rem; text-align: center;
+      border-top: 1px solid #1f2937; color: #6b7280; font-size: 0.875rem;
+    }
+
+    /* SVG icons inline */
+    .icon { display: inline-block; width: 1rem; height: 1rem; vertical-align: middle; }
+    .icon-sm { width: 0.75rem; height: 0.75rem; }
+    .icon-lg { width: 1.125rem; height: 1.125rem; }
+
+    @media(max-width:767px) {
+      .header-nav { display: none; }
+      .mobile-menu-btn { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <a href="https://adventuresinai.abacusai.app/" class="header-brand">Adventures in AI</a>
+  <nav class="header-nav">
+    <a href="https://adventuresinai.abacusai.app/">Home</a>
+    <a href="https://adventuresinai.abacusai.app/about">About</a>
+    <a href="https://adventuresinai.abacusai.app/portfolio" class="active">Portfolio</a>
+  </nav>
+  <button class="mobile-menu-btn" onclick="document.getElementById('mobileNav').classList.toggle('open')">☰</button>
+</header>
+<nav id="mobileNav" class="mobile-nav">
+  <a href="https://adventuresinai.abacusai.app/">Home</a>
+  <a href="https://adventuresinai.abacusai.app/about">About</a>
+  <a href="https://adventuresinai.abacusai.app/portfolio">Portfolio</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">
+    <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+    Built with Abacus AI DeepAgent
+  </div>
+  <h1><span>AI App Portfolio</span></h1>
+  <p>A showcase of applications designed and built using AI-powered development. Each app demonstrates the power of conversational app creation.</p>
+</section>
+
+<!-- Filter Tabs -->
+<div class="filter-wrap">
+  <div class="filter-bar" id="filterBar"></div>
+</div>
+
+<!-- Grid -->
+<div class="grid-wrap">
+  <div class="grid" id="appsGrid"></div>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stats-grid" id="statsGrid"></div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>© 2025 Adventures in AI. All rights reserved.</p>
+</footer>
+
+<script>
+const apps = [
+  { name: "Vibe Chord Creator", url: "https://vibechordcreator.abacusai.app/", description: "Generate unique chord progressions and musical vibes using AI to spark your creativity and inspire new compositions.", category: "music", icon: "🎵" },
+  { name: "Jazz Funk Song Creator", url: "https://jazzfunksongcreator.abacusai.app/", description: "Create groovy jazz-funk tracks with AI assistance. Perfect for musicians looking to explore funky rhythms and jazzy harmonies.", category: "music", icon: "🎷" },
+  { name: "Chord Teacher", url: "https://cracklynode.github.io/chord-teacher/", description: "Learn every chord in any key with this interactive music theory tool. Perfect for guitarists, pianists, and musicians of all levels.", category: "music", icon: "🎹" },
+  { name: "Ableton User Remote Scripts", url: "https://cracklynode.github.io/Ableton_UserRemote_Scripts/", description: "View all MIDI controller mappings for legacy hardware brought back to life with Ableton Live 12 Custom User Remote Scripts.", category: "music", icon: "🎛️" },
+  { name: "Nix Music Support", url: "https://nix-music-support-548950245381.asia-southeast1.run.app/", description: "A dedicated support hub for Nix Music, providing resources, guidance, and tools to help musicians get the most out of their creative workflow.", category: "music", icon: "🎧" },
+  { name: "3C Learning Coach", url: "https://3clearningcoach.abacusai.app/", description: "An AI-powered learning assistant that helps you master new skills with personalized coaching and adaptive learning paths.", category: "personal", icon: "📚" },
+  { name: "AI Web Scraper", url: "https://aiwebscraper.abacusai.app/", description: "Intelligently extract and organize data from websites using AI-powered scraping tools with smart parsing capabilities.", category: "personal", icon: "🌐" },
+  { name: "Course Pricing Calculator", url: "https://coursepricingcalc.abacusai.app/", description: "Calculate optimal pricing for training courses with built-in cost analysis and margin calculations for Equinox IT Solutions.", category: "business", icon: "💰" },
+  { name: "Azure Reference", url: "https://azure-reference.abacusai.app/", description: "A comprehensive reference guide for Microsoft Azure services, helping teams navigate cloud solutions and best practices.", category: "business", icon: "☁️" },
+  { name: "EQ Wander Cafe Order", url: "https://eqwandercafeorder.abacusai.app/", description: "Streamlined cafe ordering system for Equinox's Wander Cafe, making it easy to place and manage food orders.", category: "business", icon: "☕" },
+  { name: "EQ SOW Generator", url: "https://eqsowgenerator.abacusai.app/", description: "Automatically generate professional Statements of Work documents for client projects with customizable templates.", category: "business", icon: "📄" },
+  { name: "Engineer Availability", url: "https://upload.wikimedia.org/wikipedia/commons/c/ca/Business_Process_Re-engineering.jpg", description: "Track and manage engineer availability across projects, helping resource managers optimize team allocation.", category: "business", icon: "👨‍💻" },
+  { name: "AI Summit 2025", url: "https://aisummit2025.abacusai.app/", description: "Event management and information hub for the AI Summit 2025, featuring schedules, speakers, and registration.", category: "business", icon: "🎤" }
+];
+
+const svgIcons = {
+  grid: '<svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  music: '<svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  user: '<svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  briefcase: '<svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  external: '<svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  externalSm: '<svg class="icon icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  musicSm: '<svg class="icon icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  userSm: '<svg class="icon icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  briefcaseSm: '<svg class="icon icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
+};
+
+let currentFilter = 'all';
+
+const filters = [
+  { key: 'all', label: 'All Apps', icon: svgIcons.grid },
+  { key: 'music', label: 'Music', icon: svgIcons.music },
+  { key: 'personal', label: 'Personal', icon: svgIcons.user },
+  { key: 'business', label: 'Business', icon: svgIcons.briefcase }
+];
+
+function count(cat) { return cat === 'all' ? apps.length : apps.filter(a => a.category === cat).length; }
+
+function getBadgeClass(cat) {
+  return cat === 'music' ? 'badge-music' : cat === 'personal' ? 'badge-personal' : 'badge-business';
+}
+function getBadgeIcon(cat) {
+  return cat === 'music' ? svgIcons.musicSm : cat === 'personal' ? svgIcons.userSm : svgIcons.briefcaseSm;
+}
+function getBadgeLabel(cat) {
+  return cat === 'music' ? 'Music' : cat === 'personal' ? 'Personal' : 'Business';
+}
+
+function renderFilters() {
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = filters.map(f => {
+    const active = currentFilter === f.key ? ' active' : '';
+    return `<button class="filter-btn${active}" data-filter="${f.key}">
+      ${f.icon} ${f.label}
+      <span class="filter-count">${count(f.key)}</span>
+    </button>`;
+  }).join('');
+  bar.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => { currentFilter = btn.dataset.filter; render(); });
+  });
+}
+
+function renderGrid() {
+  const filtered = currentFilter === 'all' ? apps : apps.filter(a => a.category === currentFilter);
+  document.getElementById('appsGrid').innerHTML = filtered.map(app => `
+    <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="card-link">
+      <div class="card-glow"></div>
+      <div class="card">
+        <div class="card-top">
+          <span class="badge ${getBadgeClass(app.category)}">${getBadgeIcon(app.category)} ${getBadgeLabel(app.category)}</span>
+          <span class="ext-icon">${svgIcons.external}</span>
+        </div>
+        <div class="app-icon">${app.icon}</div>
+        <h3>${app.name}</h3>
+        <p>${app.description}</p>
+        <div class="card-footer"><span>Visit App</span>${svgIcons.externalSm}</div>
+      </div>
+    </a>
+  `).join('');
+}
+
+function renderStats() {
+  const stats = [
+    { num: apps.length, label: 'Total Apps', cls: 'cyan' },
+    { num: count('music'), label: 'Music Apps', cls: 'purple' },
+    { num: count('personal'), label: 'Personal Projects', cls: 'emerald' },
+    { num: count('business'), label: 'Business Solutions', cls: 'blue' }
+  ];
+  document.getElementById('statsGrid').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-num ${s.cls}">${s.num}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  `).join('');
+}
+
+function render() { renderFilters(); renderGrid(); renderStats(); }
+render();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"b65758fa712b480a9be8dc29d45a31fb","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
